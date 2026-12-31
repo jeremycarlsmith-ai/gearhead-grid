@@ -66,3 +66,6 @@ Test puzzle uniqueness, logical difficulty, touch controls, color accessibility,
 
 ### 12. Change control
 Keep this document as the master baseline. Record new decisions with ID, date, status and rationale. Distinguish approved direction, proposed design, implemented features and verified features. Update roadmap and QA when scope changes. Preserve prior versions and source HTML. Do not silently convert brainstorming into approved requirements.
+
+### 13. D-010: Mobile-first difficulty revision (2026-12-31)
+Approved working direction: standard 8x8 board, smaller tutorials, larger boards optional. Proposed clue counts by tier: 6, 4, 3, 2, 1, 0. Grade by logical deductions as well as clue count; exact thresholds remain provisional. This supersedes the escalating grid-size proposal in section 3.
