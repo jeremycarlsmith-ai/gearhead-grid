@@ -1,0 +1,13 @@
+import { start,move,reward } from '../../engine/session';
+import { Puzzle } from '../../engine/rules';
+const p:Puzzle={size:5,regions:Array.from({length:25},(_,i)=>Math.floor(i/5)),givens:[0,7,14,16]};
+const s=start(p);
+if(move(p,s,0,'exclude')!==s)throw new Error('Given changed');
+const wrong=move(p,s,1,'place');
+if(wrong.mistakes!==1||wrong.placed.length!==4)throw new Error('Conflict accepted');
+const marked=move(p,s,23,'exclude');
+if(!marked.excluded.includes(23)||s.excluded.length)throw new Error('Invalid state transition');
+const done=move(p,marked,23,'place');
+if(done.excluded.includes(23)||reward(p,done,0)?.stars!==3)throw new Error('Completion failed');
+if(reward(p,s,0)!==null)throw new Error('Premature reward');
+if(move(p,done,23,'place')!==done)throw new Error('Completed board changed');
