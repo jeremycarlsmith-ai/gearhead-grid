@@ -1,0 +1,11 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const {buildCatalog,verifyEntry}=require('../dist/engine-test/engine/catalog.js');
+const count=Number(process.argv[2]??1),seed=Number(process.argv[3]??20261231);
+const entries=buildCatalog(count,seed);
+entries.forEach(verifyEntry);
+const output=path.resolve(__dirname,'../data/puzzles.v1.json');
+fs.mkdirSync(path.dirname(output),{recursive:true});
+fs.writeFileSync(output+'.tmp',JSON.stringify({version:1,entries},null,2));
+fs.renameSync(output+'.tmp',output);
+console.log('Exported '+entries.length+' verified puzzles to '+output);
