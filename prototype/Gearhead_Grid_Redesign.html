@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Gearhead Grid</title>
+<meta name="claude:search" content="Gearhead Grid is a hot rod logic puzzle game. Place one car part in every row, column and color with none touching, and each solved board bolts a new piece onto a roadster. It has 30 boards across three cars, each with starter parts already placed, a picture legend of the rules, hints, undo and best times, on a toolbox-red page with a garage scene. Similar to Queens, Star Battle or cat sudoku games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{color-scheme:dark;--red:#a3141d;--deep:#6d0b12;--steel:#e4e8e8;--ink:#17191b;--yel:#ffc928}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:600 17px/1.4 "Barlow Semi Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1080px;margin:auto;padding:8px 16px 32px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(max-width:859px){main{max-width:560px}}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr;gap:16px 32px;align-items:start}header{grid-column:1/-1}}
+</style></head><body><main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:400 34px/1.05 Yellowtail,"Brush Script MT",cursive;margin:0;white-space:nowrap}
+#helpb{background:var(--deep);border-radius:8px;padding:0 14px}
+#tabs{display:flex;background:var(--deep);border-radius:8px 8px 0 0}
+#tabs button{flex:1;background:none;padding:4px 2px;font-size:15px;white-space:nowrap}
+#tabs [aria-pressed=true]{background:var(--steel);color:var(--ink);border-radius:8px 8px 0 0}
+#scene{display:block;width:100%;background:#cfd8d3}
+#jobs{display:grid;grid-template-columns:repeat(10,1fr);background:var(--deep);border-radius:0 0 8px 8px;overflow:hidden}
+#jobs button{background:none;padding:0;border-left:1px solid var(--red)}
+#jobs .ok{background:var(--steel);color:var(--ink)}
+#jobs .on{background:var(--yel);color:var(--ink)}
+.gh *{fill:none!important;stroke:#5f6d68!important;stroke-width:1.2!important;stroke-dasharray:3 3;opacity:.75}
+.new{animation:drop .6s cubic-bezier(.3,1.5,.6,1)}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}}
+</style>
+<header><div class="brand"><span class="eyebrow">MOTOR CLUB / LOGIC SERIES</span><h1>GEARHEAD<span> GRID</span></h1></div><button id="helpb" aria-expanded="false" aria-controls="help">How to play</button></header>
+<section class="garage" aria-label="Your build"><div class="sectionhead"><span>01 / THE GARAGE</span><span>BUILD COLLECTION</span></div>
+<div id="tabs"></div>
+<svg id="scene" viewBox="0 26 400 142" role="img"></svg>
+<div id="jobs"></div>
+</section>
+<style>
+#play{display:grid;gap:6px}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#bar b{font-size:20px;line-height:1.15;display:block}
+#bar small{font-size:15px;font-weight:500}
+#bolts{display:flex;gap:5px}#bolts svg{width:28px;height:28px}
+#board{display:grid;background:var(--ink);border:4px solid var(--ink);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1;overflow:hidden}
+#board button{min-height:0;padding:0;position:relative;border:0 solid var(--ink);display:grid;place-items:center;border-radius:0;color:var(--ink)}
+#board button:focus-visible{outline-offset:-4px;outline-color:#fff}
+#board svg{width:88%;height:88%;pointer-events:none}
+#board .x{width:36%;height:36%;opacity:.7}
+#board.hint button:not(.why):not(.out){filter:brightness(.5)}
+#board .out::after{content:"";position:absolute;inset:12%;border:3px dashed #17191b;border-radius:50%}
+#board .set svg{animation:set .25s}@keyframes set{from{transform:scale(1.7) rotate(-50deg)}}
+#board .bad{animation:bad .4s}@keyframes bad{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#msg{margin:0;min-height:48px;font-weight:500}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tools svg{width:20px;height:20px;vertical-align:-4px;margin-right:5px}#tools button{white-space:nowrap;padding:0 4px}
+#rules{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;padding:0;list-style:none}
+#rules li{background:var(--deep);border-radius:8px;padding:6px;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15}
+#rules svg{width:40px;flex:none}
+#board .giv::before{content:"";position:absolute;inset:5%;border:3px solid #17191b;border-radius:6px}
+#blank{background:var(--steel);color:var(--ink);border-radius:8px;padding:0 14px;margin-top:10px}
+#tools button,#next{background:var(--steel);color:var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--deep)}
+#tools button:active,#next:active{transform:translateY(3px);box-shadow:none}
+#tools [aria-pressed=true]{background:var(--yel)}
+#next{background:var(--yel);width:100%;min-height:52px;font-size:20px}
+#help{background:var(--deep);border-radius:8px;padding:14px 18px;font-weight:500}
+#help ul{margin:0;padding-left:20px}
+[hidden]{display:none!important}
+</style>
+<section id="play" aria-label="Puzzle"><div class="sectionhead"><span>02 / THE WORKBENCH</span><span>LOGIC CHALLENGE</span></div>
+<div id="help" hidden><ul><li>The colors are your clues. Every color, row and column needs exactly one part.</li><li>Boxed parts are already installed. Every X around them is a spot they rule out.</li><li>Find the color with the fewest open spots. If only one is left, the part goes there.</li><li>Pick Place part, then tap the spot. Double-tapping also works.</li><li>Pick Mark X to rule spots out. Drag to mark several.</li><li>A wrong part strips a bolt. Strip three and the job starts over.</li><li>Stuck? Hint shows the next move and why.</li></ul><button id="blank"></button></div>
+<div id="bar"><div><b id="job"></b><small id="info"></small></div><div id="bolts" role="img"></div></div>
+<ul id="rules"></ul>
+<div class="boardwrap"><div id="board" role="group" aria-label="Puzzle board"></div></div>
+<p id="msg" aria-live="polite"></p>
+<button id="next" hidden></button>
+<div id="tools"><button id="mx">Mark X</button><button id="mp">Place part</button><button id="hintb">Hint</button><button id="undo">Undo</button><button id="auto">Auto X</button><button id="reset">Restart</button></div>
+</section></main>
+<style>
+:root{--red:#171a1d;--deep:#22272b;--steel:#e9e5dc;--ink:#202529;--yel:#ff9b48;color-scheme:dark}
+body{background:radial-gradient(ellipse at top,#30363a 0,#15181b 65%);font-family:system-ui,sans-serif;font-size:14px;color:#eeeae1}main{padding:20px 16px 36px;gap:18px;max-width:1050px}header{padding:8px 0 18px;border-bottom:1px solid #45494b}h1{font:900 italic clamp(25px,5vw,40px)/1 system-ui,sans-serif;letter-spacing:-1.8px}h1 span{color:#ff9b48}.eyebrow,.sectionhead{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#aeb6b8}.eyebrow{display:block;margin-bottom:8px}.sectionhead{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.sectionhead span:first-child{color:#ff9b48}#helpb{border:1px solid #555b5e;background:#292e32;font-size:12px;padding:0 12px}.garage,#play{background:#22272b;border:1px solid #41474a;border-radius:16px;padding:14px;box-shadow:0 12px 28px #0003}#play{gap:12px}#play .sectionhead{margin:0}#tabs{background:#15191c;gap:4px;padding:4px;border-radius:9px 9px 0 0}#tabs button{font-size:12px;color:#bfc5c6;white-space:normal}#tabs [aria-pressed=true]{background:#ff9b48;color:#202529;border-radius:6px}#scene{background:#30383c;border:1px solid #495156}#jobs{background:#171b1e;padding:5px;gap:3px;border-radius:0 0 9px 9px}#jobs button{border:0;border-radius:5px;min-height:32px;font-size:12px;color:#c2c7c8}#jobs .on{background:#ff9b48;color:#202529}#jobs .ok{background:#536d61;color:#fff}#bar b{font-size:22px;letter-spacing:-.6px}#bar small{font-size:12px;color:#bfc5c6}#rules{gap:5px}#rules li{background:#30363a;font-size:10px;padding:6px;gap:5px;border:1px solid #42494c}#rules svg{width:28px}.boardwrap{padding:5px;background:#111416;border:1px solid #51575a;border-radius:12px}#board{border:2px solid #15191c;border-radius:6px}#board button{transition:filter .12s}#board button:hover{filter:brightness(1.08)}#board .x{opacity:.48}#board .giv::before{border:2px solid #24292d}#msg{min-height:42px;color:#cbd0cf;font-size:13px;padding:0 2px}#tools{gap:7px}#tools button,#next{background:#353c40;color:#f3eee4;border:1px solid #51585b;box-shadow:none;font-size:13px;border-radius:8px}#tools [aria-pressed=true],#next{background:#ff9b48;color:#202529;border-color:#ff9b48}#tools button:disabled{opacity:.35}#tools #mx,#tools #mp{font-weight:800}#tools #hintb{color:#ffb779}#help{background:#171b1e;border:1px solid #45494b;font-size:13px}#blank{font-size:12px}.gh *{stroke:#9ca8a9!important;opacity:.55} @media(min-width:860px){main{grid-template-columns:.9fr 1.1fr;gap:24px}.garage{position:sticky;top:20px}}@media(max-width:420px){main{padding:10px;gap:10px}.garage,#play{padding:10px}header{padding-bottom:10px}.sectionhead{letter-spacing:1px}#rules li{font-size:9px}#rules svg{width:24px}}
+</style><script>
+{
+// Shared by the generator and the page. R = region id per cell, n = board size.
+// step() finds the easiest next deduction from a candidate list.
+function units(n,R){
+  const u=[];
+  for(let k=0;k<n;k++)u.push({t:'row',k,c:[...Array(n)].map((_,i)=>k*n+i)});
+  for(let k=0;k<n;k++)u.push({t:'column',k,c:[...Array(n)].map((_,i)=>i*n+k)});
+  for(let k=0;k<n;k++)u.push({t:'color',k,c:R.map((r,i)=>r===k?i:-1).filter(i=>i>=0)});
+  return u;
+}
+function sees(n,R,a,b){
+  if(a===b)return false;
+  const ar=a/n|0,ac=a%n,br=b/n|0,bc=b%n;
+  return ar===br||ac===bc||R[a]===R[b]||(Math.abs(ar-br)<2&&Math.abs(ac-bc)<2);
+}
+function combos(a,k,s=0,p=[],out=[]){
+  if(p.length===k){out.push(p);return out}
+  for(let i=s;i<a.length;i++)combos(a,k,i+1,[...p,a[i]],out);
+  return out;
+}
+// cand: array of booleans, done: Set of placed cells
+function step(n,R,U,cand,done){
+  const open=U.filter(u=>!u.c.some(c=>done.has(c)));
+  for(const u of [...open].reverse()){
+    const l=u.c.filter(c=>cand[c]);
+    if(l.length===1)return{place:l[0],lvl:1,why:u.c,u};
+  }
+  const lock=k=>{
+    for(const dir of ['row','column']){
+      const of=dir==='row'?c=>c/n|0:c=>c%n;
+      const cols=open.filter(u=>u.t==='color'),lines=open.filter(u=>u.t===dir);
+      const span=u=>new Set(u.c.filter(c=>cand[c]).map(of));
+      const sp=cols.map(u=>[u,span(u)]).filter(x=>x[1].size<=k);
+      for(const g of combos(sp,k)){
+        const s=new Set(g.flatMap(x=>[...x[1]]));
+        if(s.size!==k)continue;
+        const ids=new Set(g.map(x=>x[0].k));
+        const out=cand.map((v,c)=>v&&s.has(of(c))&&!ids.has(R[c])?c:-1).filter(c=>c>=0);
+        if(out.length)return{out,lvl:k===1?2:k+2,kind:'in',k,dir,why:cand.map((v,c)=>v&&ids.has(R[c])?c:-1).filter(c=>c>=0)};
+      }
+      const sl=lines.map(u=>[u,new Set(u.c.filter(c=>cand[c]).map(c=>R[c]))]).filter(x=>x[1].size<=k);
+      for(const g of combos(sl,k)){
+        const s=new Set(g.flatMap(x=>[...x[1]]));
+        if(s.size!==k)continue;
+        const ids=new Set(g.map(x=>x[0].k));
+        const out=cand.map((v,c)=>v&&s.has(R[c])&&!ids.has(of(c))?c:-1).filter(c=>c>=0);
+        if(out.length)return{out,lvl:k===1?2:k+2,kind:'need',k,dir,why:cand.map((v,c)=>v&&ids.has(of(c))?c:-1).filter(c=>c>=0)};
+      }
+    }
+  };
+  let r=lock(1);if(r)return r;
+  for(const u of [...open].sort((a,b)=>a.c.filter(c=>cand[c]).length-b.c.filter(c=>cand[c]).length)){
+    const l=u.c.filter(c=>cand[c]);
+    const out=cand.map((v,c)=>v&&!l.includes(c)&&l.every(x=>sees(n,R,c,x))?c:-1).filter(c=>c>=0);
+    if(out.length)return{out,lvl:3,kind:'kill',u,why:l};
+  }
+  for(let k=2;k<=4;k++){r=lock(k);if(r)return r}
+  return null;
+}
+
+const BOARDS=[["6 111002111222333222333222333242533442 315240 03",
+"6 111002111222312222355522333542555552 315042 03",
+"7 0011111334111134411253444555444445544455554445556 1350246 04",
+"7 3330011333331342333134553333455533355555635555566 3514026 06",
+"7 1111100111144211144425344442554464655666665566666 5261304 06",
+"8 3300112233331222333332243333444433335444333555446365754466657744 24617305 13",
+"8 2011111120111111222111116661113366641333661117536611177766611777 14273605 07",
+"8 0001333300011333000333326663333344666363555566665556666675666666 24751360 06",
+"8 1110022213333222133333223333444433334444335644443336644433366647 30615247 13",
+"8 0111111233311112333311123333444433355444335544473356666736666677 03715246 25"],["8 2221100022210030422230304443333344633533446635366666666666666667 63140527 01",
+"8 2022111122221111222223112522233125533334555533345566774455777444 16357024 35",
+"8 1110000011100200133342771344447777444777755777777777777677777777 60514273 24",
+"9 111113300111111300111133320555433333555436666555776666577766666555776666877777666 827531640 57",
+"9 000011111443311111442331115444331115443333335644888885644888885644888877888888887 362418075 14",
+"9 411111000415511120445522220445222723445555777445557777688857777888777777888888777 746813052 47",
+"9 200003111220003311424333331424333333444333333444333335464663335666666735666687735 271508364 37",
+"9 201113333221113333222113433525133433525553444555583346555583346577888846558888846 140573826 37",
+"10 0111111111111111111111111111123311111122333115442233315572223333557666833355766688888576668889957776 0391758624 25",
+"10 1110000222111102222212220222221322222222666225544466662254846666665484666667778866666798886666699888 4031862795 17"],["9 110022222100333222000333222443333552444335555444555555447555556747555588777777788 306415827 7",
+"9 100222222102222222622332224633333444636633334666655444666665444666665877666668877 206384175 0",
+"10 1332220022133222222213323222223333325244333333524533355355556666555555888655577988665559998555555999 6053842719 6",
+"10 0006661111206666611122666666312224666331224466666677486665967778866699788888889977888899998888999999 2918375046 6",
+"10 0022221333002221133342223333354222333355444333333544449995554699995555969999555799988885559999988885 0537281964 0",
+"10 1111200000111122000011222200001134222206553442226655542266667754222266755488226677747828867777788889 6352418079 8",
+"11 000044111110000444443102204443333526664433335666643383355666888833776666688887666666888877666688989666666889996666668aa99 3a285140697 1",
+"11 1111110002211111102022181113022221833334422288866642225788886666257888866655578888866666888888888668888998888888888888a88 71936a50248 9",
+"11 22222220000122222250002222222555542222335555444422333554444223355544422223556887888896668888888996a88888999aaa888888899aa 703518a2469 4",
+"12 4444444444404444421443334442221143334444444445354444444475554444444775554644447777994444487977994444888999994888888999a944488aaaaaa94bbbaaaaaaa9 b63a09184752 4"]];
+const $=i=>document.getElementById(i);
+const COL=['#e9aa70','#83b6d4','#a9c88a','#e9d78a','#d6a0c0','#c5b09a','#83c8b9','#e38b80','#b0a4d6','#f0eee3','#9baab4','#c8a454'];
+const CARS=[
+ {name:'Rat rod',car:'the rat rod',body:'#2f3335',lo:'#1c1f20',fl:'#e2401c',fl2:'#ff9a2e',rim:'#b3202a'},
+ {name:'Street rod',car:'the street rod',body:'#12959a',lo:'#0b6a70',fl:'#fff3d6',fl2:'#ffc928',rim:'#e4e8e8'},
+ {name:'Show car',car:'the show car',body:'#d3171f',lo:'#8d0d14',fl:'#ffc928',fl2:'#fff0a8',rim:'#ffffff'}];
+const JOBS=['Frame rails','Rear axle and slicks','Front axle and wheels','Engine block','Valve covers','Blower and scoop','Headers','Body','Grille and headlight','Paint and flames'];
+const S='stroke="#17191b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+// One playing piece per job
+const PIECE=[
+ `<path ${S} fill="#eef1f1" d="M27 4a9 9 0 0 0-9 12L5 29a4.200 4.200 0 0 0 6 6l13-13A9 9 0 0 0 36 11l-6 5-5-1-1-5z"/>`,
+ `<circle ${S} cx="20" cy="20" r="16" fill="#26292b"/><circle ${S} cx="20" cy="20" r="9.500" fill="#eef1f1"/><g stroke="#17191b" stroke-width="2.500"><path d="M20 11v18M12 15.500l16 9M12 24.500l16-9"/></g><circle cx="20" cy="20" r="3" fill="#c81e27"/>`,
+ `<path ${S} fill="#eef1f1" d="M17 3h6l1 5 4 2 5-3 4 5-4 4 1 4 4 3-3 6-5-1-4 3-1 6h-7l-1-5-4-2-5 2-4-6 4-4v-4l-4-4 4-5 5 2 3-3z"/><circle ${S} cx="20" cy="20" r="6" fill="#26292b"/>`,
+ `<path ${S} fill="#eef1f1" d="M8 5h24v18H8z"/><path ${S} d="M8 10h24M8 15h24"/><path ${S} fill="#aeb8ba" d="M16 19h8l2 11a6 6 0 1 1-12 0z"/><circle cx="20" cy="31" r="2.500" fill="#17191b"/>`,
+ `<path ${S} fill="#aeb8ba" d="M18 2h4v6h-4z"/><path ${S} fill="#fff" d="M15 8h10l1 10H14z"/><path ${S} fill="#eef1f1" d="M11 18h18v6H11z"/><path ${S} fill="#aeb8ba" d="M14 24h12v9H14z"/><path ${S} d="M14 28h12M20 33v3h5"/>`,
+ `<path ${S} fill="#c81e27" d="M8 4h24l-3 9H11z"/><path ${S} fill="#eef1f1" d="M6 13h28v14H6z"/><path ${S} d="M12 13v14M18 13v14M24 13v14M30 13v14"/><path ${S} fill="#aeb8ba" d="M10 27h20l3 8H7z"/>`,
+ `<path d="M7 6c0 14 6 14 14 20M17 6c0 9 3 13 7 17M27 6c0 7 0 10 0 15" fill="none" stroke="#17191b" stroke-width="8"/><path d="M7 6c0 14 6 14 14 20M17 6c0 9 3 13 7 17M27 6c0 7 0 10 0 15" fill="none" stroke="#eef1f1" stroke-width="4"/><path ${S} fill="#aeb8ba" d="M20 21l10-2 6 14-8 3z"/>`,
+ `<circle cx="20" cy="20" r="14" fill="none" stroke="#17191b" stroke-width="7"/><circle cx="20" cy="20" r="14" fill="none" stroke="#c81e27" stroke-width="3"/><path d="M7 18h26M20 20v13" stroke="#17191b" stroke-width="7"/><path d="M7 18h26M20 20v13" stroke="#eef1f1" stroke-width="3"/><circle ${S} cx="20" cy="19" r="4.500" fill="#eef1f1"/>`,
+ `<path ${S} fill="#aeb8ba" d="M17 30h6v7h-6z"/><circle ${S} cx="20" cy="18" r="14" fill="#eef1f1"/><circle ${S} cx="20" cy="18" r="10" fill="#ffe27a"/><path ${S} d="M16 9v18M24 9v18"/>`,
+ `<path ${S} fill="#c81e27" d="M21 3c2 8 12 11 12 22a13 12 0 0 1-26 0c0-6 3-9 5-13 1 4 3 5 4 5 3-4 4-8 5-14z"/><path fill="#ffc928" d="M21 18c1 4 6 5 6 10a7 7 0 0 1-14 0c0-3 2-5 3-6 1 2 2 2 2 2 2-2 3-3 3-6z"/>`];
+const bolt=ok=>`<svg viewBox="0 0 28 28"><path ${S} fill="${ok?'#e4e8e8':'#6d0b12'}" d="M8 3h12l6 11-6 11H8L2 14z"/>${ok?`<circle ${S} cx="14" cy="14" r="5" fill="#aeb8ba"/>`:'<path d="M9 9l10 10M19 9L9 19" stroke="#ffc928" stroke-width="3"/>'}</svg>`;
+const wheel=(x,y,r,rim)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1b1d1e" stroke="#000"/><circle cx="${x}" cy="${y}" r="${r*.76}" fill="none" stroke="#efeee6" stroke-width="2.500"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="${rim}" stroke="#17191b" stroke-width="1.500"/><circle cx="${x}" cy="${y}" r="${r*.24}" fill="#f4f6f6" stroke="#17191b"/>`;
+const K='stroke="#17191b" stroke-width="1.500" stroke-linejoin="round"';
+// Car pieces in job order; Z is the paint order, back to front
+const carParts=(c,painted)=>{const b=painted?c.body:'#9a8f86',l=painted?c.lo:'#746a62';return[
+ `<path ${K} fill="#3c4144" d="M50 120q30-14 60-6h212v8H112q-30-6-58 6z"/>`,
+ wheel(92,122,34,c.rim),
+ `<path ${K} fill="#aeb8ba" d="M300 122h26v5h-26z"/>`+wheel(326,131,25,c.rim),
+ `<path ${K} fill="#59636a" d="M222 82h62l-5 34h-50z"/><circle ${K} cx="284" cy="103" r="9" fill="#aeb8ba"/><path d="M234 90v20M246 90v20M258 90v20M270 90v20" stroke="#39424a" stroke-width="3"/>`,
+ `<path ${K} fill="#dfe5e6" d="M221 72h60l3 10h-64z"/><path d="M228 77h46" stroke="#7d898d" stroke-width="2.500" stroke-dasharray="6 3"/>`,
+ `<path ${K} fill="#cdd5d7" d="M230 54h44v18h-44z"/><path d="M238 55v16M246 55v16M254 55v16M262 55v16" stroke="#7d898d" stroke-width="2"/><path ${K} fill="#c81e27" d="M236 40h22q14 0 18-7v21h-40z"/><path ${K} fill="#17191b" d="M270 37l6-4v18h-6z"/>`,
+ `<g fill="none" stroke-linecap="round"><path d="M230 88q-6 20-20 28M243 88q-4 22-22 29M256 88q-3 24-26 30M269 88q-3 26-32 30M224 119H140" stroke="#17191b" stroke-width="8"/><path d="M230 88q-6 20-20 28M243 88q-4 22-22 29M256 88q-3 24-26 30M269 88q-3 26-32 30M224 119H140" stroke="#f1f4f4" stroke-width="5"/></g>`,
+ `<path ${K} fill="#cfe3e6" d="M184 62l-13-27h5l17 27z"/><path ${K} fill="#5a2f22" d="M112 64q0-16 12-16h8l6 16z"/><path ${K} fill="${b}" d="M40 98q4-34 48-36h108l26 8v46H134q-6-34-42-34-34 0-44 32-9-6-8-16z"/><path fill="${l}" d="M136 104h86v12H138z"/><path d="M146 66v36M192 64v40" stroke="${l}" stroke-width="2"/><path d="M58 74q12-8 30-8h104" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.500"/><path d="M152 78h9" stroke="#eef1f1" stroke-width="3" stroke-linecap="round"/>`,
+ `<path ${K} fill="${b}" d="M298 66q10-6 16 2l3 50h-19z"/><path ${K} fill="#dfe5e6" d="M305 70h8l3 44h-11z"/><path d="M305 78h8M305 86h9M305 94h9M305 102h10" stroke="#59636a" stroke-width="2"/><circle ${K} cx="325" cy="86" r="8" fill="#dfe5e6"/><path ${K} fill="#ffe27a" d="M328 78q8 8 0 16z"/>`,
+ `<path fill="${c.fl}" d="M222 72l-30-6q-22 0-40 8 14-1 20 2-18 2-30 10 18-3 28 0-12 3-18 10 14-4 26-1 24 6 44 5z"/><path fill="${c.fl2}" d="M222 80l-26-6q-10 0-18 3 8 1 11 5-7 1-12 5 12-2 20 1 14 3 25 3z"/>`]};
+const Z=[0,3,4,5,6,2,1,7,8,9];
+
+let st={g:0,best:{},cur:null,auto:false};
+const load=o=>{if(o&&Array.isArray(o.at))st={...st,...o}};
+try{load(JSON.parse(localStorage.getItem('gearhead2')))}catch{}
+if(!st.at)st.at=[0,0,0];
+let B,U,cells=[],hist=[],hint=null,over=false,fresh=-1,cursor=0,tick;
+const save=()=>{try{localStorage.setItem('gearhead2',JSON.stringify(st))}catch{}};
+const key=(g=st.g,j=st.at[g])=>g+'-'+j;
+const time=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+const parse=(g,j)=>{const[n,r,s,v]=BOARDS[g][j].split(' ');return{giv:st.blank?[]:[...v].map(x=>{const i=parseInt(x,36);return i*n+parseInt(s[i],36)}),n:+n,R:[...r].map(x=>parseInt(x,36)),sol:[...s].map((x,i)=>i*n+parseInt(x,36))}};
+const doneCount=g=>JOBS.filter((_,j)=>st.best[g+'-'+j]!=null).length;
+
+function scene(){
+ const c=CARS[st.g],has=JOBS.map((_,j)=>st.best[key(st.g,j)]!=null),p=carParts(c,has[9]);
+ let t='';for(let i=0;i<20;i++)for(let r=0;r<2;r++)if((i+r)%2)t+=`<path d="M${i*20} ${148+r*12}h20v12h-20z" fill="#17191b"/>`;
+ $('scene').innerHTML=`<path d="M0 0h400v148H0z" fill="#343e43"/><path d="M0 100h400v48H0z" fill="#242c30"/><path d="M0 98h400v4H0z" fill="#f1f4ee"/>
+ <g fill="#465258"><path d="M18 14h84v46H18z"/></g><g fill="none" stroke="#839094" stroke-width="3" stroke-linecap="round"><path d="M30 22v28M42 22v22M54 22v30M66 22v18"/></g><circle cx="84" cy="34" r="10" fill="none" stroke="#839094" stroke-width="4"/>
+ <g><path d="M342 40h46v60h-46z" fill="#a3141d"/><path d="M342 52h46M342 64h46M342 78h46" stroke="#6d0b12" stroke-width="2"/><path d="M358 46h14M358 58h14M358 71h14M358 88h14" stroke="#e4e8e8" stroke-width="3"/></g>
+ <path d="M150 0h100l8 8H142z" fill="#fff"/>
+ <path d="M0 148h400v24H0z" fill="#596367"/>${t}<ellipse cx="205" cy="156" rx="160" ry="6" opacity=".4"/>
+ ${Z.map(j=>`<g class="${has[j]?(j===fresh?'new':''):'gh'}">${has[j]||j!==9?p[j]:''}</g>`).join('')}`;
+ const n=doneCount(st.g);
+ $('scene').setAttribute('aria-label',`${c.name}, ${n} of 10 parts installed`);
+ $('tabs').innerHTML=CARS.map((c,g)=>`<button data-g="${g}" aria-pressed="${g===st.g}">${c.name} ${doneCount(g)}/10</button>`).join('');
+ $('jobs').innerHTML=JOBS.map((x,j)=>`<button data-j="${j}" class="${j===st.at[st.g]?'on':has[j]?'ok':''}" aria-label="Job ${j+1}, ${x}${has[j]?', done':''}">${j+1}</button>`).join('');
+}
+function start(again){
+ clearInterval(tick);const k=key();B=parse(st.g,st.at[st.g]);U=units(B.n,B.R);
+ if(again||!st.cur||st.cur.k!==k||st.cur.m.length!==B.n*B.n)st.cur={k,m:Array(B.n*B.n).fill(0),lost:0,t:0,h:0};
+ for(const i of B.giv)if(st.cur.m[i]!==2){st.cur.m[i]=2;st.cur.m.forEach((v,x)=>{if(!v&&sees(B.n,B.R,i,x))st.cur.m[x]=1})}
+ hist=[];hint=null;over=false;fresh=-1;cursor=0;$('next').hidden=true;$('tools').hidden=false;
+ const n=B.n,el=$('board');el.style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+ el.innerHTML=B.R.map((r,i)=>{const w=(a,ok)=>ok?(B.R[a]!==r?2:.5):0;
+  return`<button data-i="${i}" tabindex="${i?-1:0}" style="background:${COL[r]};border-width:${w(i-n,i>=n)}px ${w(i+1,i%n<n-1)}px ${w(i+n,i<n*n-n)}px ${w(i-1,i%n)}px"></button>`}).join('');
+ cells=[...el.children];
+ $('msg').textContent=(B.giv.length?'Boxed parts are already in. ':'Blank start. ')+'Next, find the color with the fewest open spots.';
+ tick=setInterval(()=>{if(!document.hidden&&!over){st.cur.t++;info();if(st.cur.t%5===0)save()}},1000);
+ scene();draw();save();
+}
+function info(){const b=st.best[key()];$('info').textContent=`${st.cur.m.filter(v=>v===2).length} of ${B.n} parts in, `+time(st.cur.t)+(b!=null?`, best ${time(b)}`:'')}
+function draw(){
+ const m=st.cur.m;$('job').textContent=JOBS[st.at[st.g]];info();
+ $('bolts').innerHTML=[0,1,2].map(i=>bolt(i<3-st.cur.lost)).join('');$('bolts').setAttribute('aria-label',`${3-st.cur.lost} good bolts left`);
+ cells.forEach((c,i)=>{if(c.dataset.v!==String(m[i])){c.dataset.v=m[i];c.innerHTML=m[i]===2?`<svg viewBox="0 0 40 40">${PIECE[st.at[st.g]]}</svg>`:m[i]===1?'<svg class="x" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>':''}
+  c.className=(B.giv.includes(i)?'giv ':m[i]===2?'set ':'')+(hint?(hint.why.includes(i)?'why ':'')+(hint.out.includes(i)?'out':''):'');
+  c.setAttribute('aria-label',`Row ${(i/B.n|0)+1}, column ${i%B.n+1}, color ${B.R[i]+1}, ${['empty','marked X','part'][m[i]]}`)});
+ $('board').classList.toggle('hint',!!hint);$('auto').setAttribute('aria-pressed',st.auto);$('undo').disabled=!hist.length;
+ $('mx').setAttribute('aria-pressed',!st.mp);$('mp').setAttribute('aria-pressed',!!st.mp);
+ $('mp').innerHTML=`<svg viewBox="0 0 40 40">${PIECE[st.at[st.g]]}</svg>Place part`;$('blank').textContent=st.blank?'Put the starter parts back':'Take out the starter parts (harder)';
+}
+const snap=()=>{hist.push([...st.cur.m]);if(hist.length>200)hist.shift()};
+function autoX(){st.cur.m.forEach((v,i)=>{if(v===2)st.cur.m.forEach((w,j)=>{if(!w&&sees(B.n,B.R,i,j))st.cur.m[j]=1})})}
+function place(i){
+ const c=st.cur;if(over||c.m[i]===2)return;hint=null;
+ if(B.sol.includes(i)){c.m[i]=2;if(st.auto)autoX();hist=[];
+  if(c.m.filter(v=>v===2).length===B.n)return win();$('msg').textContent='Torqued down.'}
+ else{c.lost++;c.m[i]=1;hist=[];
+  if(c.lost>=3){start(true);$('msg').textContent='Third stripped bolt. Job starts over.';return}
+  const hit=c.m.findIndex((v,x)=>v===2&&sees(B.n,B.R,i,x)),same=hit<0?'':B.R[hit]===B.R[i]?'That color already has a part':(hit/B.n|0)===(i/B.n|0)?'That row already has a part':hit%B.n===i%B.n?'That column already has a part':'That touches another part';
+  $('msg').textContent=`${same||"Doesn't fit there. It would leave another color, row or column with no spot"}. ${3-c.lost} good bolt${c.lost===2?'':'s'} left.`}
+ const bad=c.m[i]===1;draw();if(bad)cells[i].classList.add('bad');save();
+}
+function win(){
+ over=true;const k=key(),j=st.at[st.g],t=st.cur.t,old=st.best[k],first=old==null,used=st.cur.h;
+ if(first||t<old)st.best[k]=t;fresh=first?j:-1;draw();scene();
+ const full=doneCount(st.g)===10;
+ $('msg').textContent=`${JOBS[j]} done in ${time(t)}${used?` with ${used} hint${used>1?'s':''}`:', no hints'}.${!first&&t<old?' New best time.':''}${full?` That finishes ${CARS[st.g].car}.`:''}`;
+ $('tools').hidden=true;$('next').hidden=false;
+ let nj=JOBS.findIndex((_,x)=>st.best[key(st.g,x)]==null);
+ if(nj<0){const ng=CARS.findIndex((_,g)=>doneCount(g)<10);$('next').textContent=ng<0?'Run it again for a better time':`Start ${CARS[ng].car}`;$('next').onclick=()=>{if(ng>=0){st.g=ng;st.at[ng]=JOBS.findIndex((_,x)=>st.best[key(ng,x)]==null)}st.cur=null;start(true)}}
+ else{$('next').textContent=`Next: ${JOBS[nj]}`;$('next').onclick=()=>{st.at[st.g]=nj;st.cur=null;start(true)}}
+ st.cur=null;save();st.cur={k,m:Array(B.n*B.n).fill(0).map((_,i)=>B.sol.includes(i)?2:1),lost:0,t,h:0};
+}
+function giveHint(){
+ if(over)return;const m=st.cur.m,n=B.n,wrong=B.sol.filter(i=>m[i]===1);st.cur.h++;
+ if(wrong.length){hint={why:[],out:[wrong[0]]};$('msg').textContent='That X is wrong. Clear it.';return draw()}
+ const done=new Set(m.map((v,i)=>v===2?i:-1).filter(i=>i>=0));
+ const cand=m.map((v,i)=>v===0&&![...done].some(d=>sees(n,B.R,d,i)));
+ const d=step(n,B.R,U,cand,done);if(!d)return;
+ const pl=d.k===1?'':'s';
+ if(d.place!=null){hint={why:d.why,out:[d.place]};$('msg').textContent=`Only one spot is left in this ${d.u.t}. Bolt it in.`}
+ else{hint={why:d.why,out:d.out};$('msg').textContent=
+  d.kind==='kill'?`A part in any circled spot would block every open spot in the lit ${d.u.t}. Mark them X.`:
+  d.kind==='in'?`${d.k===1?'The lit color fits':`These ${d.k} colors fit`} inside just ${d.k} ${d.dir}${pl}, so no other color can go there. Mark the circled spots X.`:
+  `${d.k===1?`The lit ${d.dir} has`:`These ${d.k} ${d.dir}s have`} only ${d.k} color${pl} open, so ${d.k===1?'that color has':'those colors have'} to go there. Mark the circled spots X.`}
+ draw();
+}
+// Legend: 3 by 3 samples, a good part and the spots it rules out
+const mini=(f,p,x)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${f.map((c,i)=>`<path d="M${i%3*16} ${(i/3|0)*16}h16v16h-16z" fill="${COL[c]}" stroke="#17191b" stroke-width="1.5"/>`).join('')}${x.map(i=>`<path d="M${i%3*16+5} ${(i/3|0)*16+5}l6 6m0-6l-6 6" stroke="#17191b" stroke-width="2.500"/>`).join('')}<svg x="${p%3*16}" y="${(p/3|0)*16}" width="16" height="16" viewBox="-2 -2 44 44">${PIECE[3]}</svg></svg>`;
+$('rules').innerHTML=[[[0,0,1,0,1,1,0,1,1],0,[1,3,6],'One per color'],[[9,9,9,9,9,9,9,9,9],3,[0,6,4,5],'One per row, column'],[[9,9,9,9,9,9,9,9,9],4,[0,1,2,3,5,6,7,8],'None can touch']].map(a=>`<li>${mini(a[0],a[1],a[2])}<span>${a[3]}</span></li>`).join('');
+// Tap marks, drag paints, double-tap places
+let drag=null,last={i:-1,t:0};
+const at=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board button');return c?+c.dataset.i:-1};
+$('board').addEventListener('pointerdown',e=>{
+ const i=at(e);if(i<0||over||e.button)return;const m=st.cur.m,now=performance.now();
+ if(st.mp){if(m[i]!==2)place(i);return}
+ if(last.i===i&&now-last.t<450){last.i=-1;if(m[i]!==2){if(hist.length)st.cur.m=hist.pop();place(i)}return}
+ last={i,t:now};if(m[i]===2)return;snap();hint=null;drag={v:m[i]?0:1,i};m[i]=drag.v;draw();save()});
+$('board').addEventListener('pointermove',e=>{if(!drag)return;const i=at(e);if(i<0||i===drag.i)return;drag.i=i;last.i=-1;if(st.cur.m[i]!==2&&st.cur.m[i]!==drag.v){st.cur.m[i]=drag.v;draw()}});
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{if(drag){drag=null;save()}});
+$('board').addEventListener('keydown',e=>{
+ const n=B.n,i=+e.target.dataset.i,r=i/n|0,c=i%n,to={ArrowUp:r?i-n:i,ArrowDown:r<n-1?i+n:i,ArrowLeft:c?i-1:i,ArrowRight:c<n-1?i+1:i}[e.key];
+ if(to!=null){e.preventDefault();cells[i].tabIndex=-1;cells[to].tabIndex=0;cells[to].focus()}
+ else if(e.key==='Enter'){e.preventDefault();place(i)}
+ else if(e.key===' '||e.key==='x'){e.preventDefault();if(!over&&st.cur.m[i]!==2){snap();hint=null;st.cur.m[i]^=1;draw();save()}}});
+$('undo').onclick=()=>{if(hist.length){st.cur.m=hist.pop();hint=null;draw();save()}};
+$('hintb').onclick=giveHint;
+$('mx').onclick=()=>{st.mp=false;draw();save()};$('mp').onclick=()=>{st.mp=true;draw();save()};
+$('blank').onclick=()=>{st.blank=!st.blank;start(true)};
+$('auto').onclick=()=>{st.auto=!st.auto;if(st.auto){snap();autoX()}$('msg').textContent=st.auto?'Auto X on. Dead spots get marked when you place a part.':'Auto X off.';draw();save()};
+$('reset').onclick=()=>start(true);
+$('helpb').onclick=()=>{const h=$('help');h.hidden=!h.hidden;$('helpb').setAttribute('aria-expanded',!h.hidden)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.g!==st.g){st.g=+b.dataset.g;start()}};
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(b&&(+b.dataset.j!==st.at[st.g]||over)){st.at[st.g]=+b.dataset.j;start(over)}};
+start();
+}
+</script></body></html>
