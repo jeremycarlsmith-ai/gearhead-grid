@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const dir=path.join(root,'dist/engine-test/engine');
+const modules=Object.fromEntries(fs.readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>[f.slice(0,-3),fs.readFileSync(path.join(dir,f),'utf8')]));
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/puzzles.v1.json'),'utf8'));
+if(!catalog.entries.length)throw new Error('Empty catalog');
+const bundle='const factories={'+Object.entries(modules).map(([name,source])=>JSON.stringify(name)+':function(require,module,exports){\n'+source+'\n}').join(',')+'};\nconst cache={};function load(name){name=name.replace(/^\\.\\//,"");if(cache[name])return cache[name].exports;if(!factories[name])throw new Error("Unknown module "+name);const m={exports:{}};cache[name]=m;factories[name](load,m,m.exports);return m.exports;}\nwindow.Gearhead={session:load("session"),progress:load("progress"),rules:load("rules"),rewards:load("rewards"),catalog:'+JSON.stringify(catalog.entries)+'};';
+const out=path.join(root,'dist/alpha');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'engine.js'),bundle);
+fs.copyFileSync(path.join(root,'alpha/index.html'),path.join(out,'index.html'));
+console.log('Alpha built in dist/alpha');
