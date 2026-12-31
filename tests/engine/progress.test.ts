@@ -1,0 +1,10 @@
+import { begin,record,undo,restart,restore } from '../../engine/progress';
+import { move } from '../../engine/session';
+const puzzle={size:5,regions:Array.from({length:25},(_,i)=>Math.floor(i/5)),givens:[0]};
+const p=begin(puzzle,'test');
+const q=record(p,move(puzzle,p.current,1,'place'));
+const r=undo(puzzle,q);
+if(r.current.mistakes!==1)throw new Error('Undo erased mistakes');
+if(restart(puzzle,q).current.mistakes!==1)throw new Error('Restart erased mistakes');
+if(!restore(puzzle,'test',JSON.stringify(q)))throw new Error('Valid save rejected');
+if(restore(puzzle,'other',JSON.stringify(q))||restore(puzzle,'test','{'))throw new Error('Invalid save accepted');
